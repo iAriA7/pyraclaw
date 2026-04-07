@@ -70,8 +70,13 @@ INSTANCES = {
     "openclaw-jvcae818c": {
         "host": "code-server0-jvcae818c.brevlab.com",
         "captured": "2026-04-07T06:38:56Z",
-        "role": "wash_fresh_deploy",
+        "role": "wash_source",
         "brev_env": "jvcae818c",
+    },
+    "openclaw-vs4828nq4": {
+        "host": "code-server0-vs4828nq4.brevlab.com",
+        "captured": "2026-04-07T06:44:12Z",
+        "role": "wash_source",
     },
     "nemoclaw-c9wxiilip": {
         "host": "code-server0-c9wxiilip.brevlab.com",
