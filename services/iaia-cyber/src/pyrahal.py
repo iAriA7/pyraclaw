@@ -88,6 +88,15 @@ FABRIC_TOPOLOGY = {
         "workspace": "/home/ubuntu/openclaw-launchable.code-workspace",
         "captured": "2026-04-07T06:44:12Z",
     },
+    "openclaw-bf83x7lsp": {
+        "host": "bf83x7lsp",
+        "role": "wash_splice",
+        "gpus": [],
+        "code_server": "https://code-server0-bf83x7lsp.brevlab.com",
+        "workspace": "/home/ubuntu/openclaw-launchable.code-workspace",
+        "captured": "2026-04-07T08:07:03Z",
+        "partition": "/opt/pyraclaw",
+    },
 }
 
 BRIDGE_URL = os.getenv(

@@ -78,6 +78,12 @@ INSTANCES = {
         "captured": "2026-04-07T06:44:12Z",
         "role": "wash_source",
     },
+    "openclaw-bf83x7lsp": {
+        "host": "code-server0-bf83x7lsp.brevlab.com",
+        "captured": "2026-04-07T08:07:03Z",
+        "role": "wash_splice",
+        "partition": "/opt/pyraclaw",
+    },
     "nemoclaw-c9wxiilip": {
         "host": "code-server0-c9wxiilip.brevlab.com",
         "role": "rinse_orchestrator",
