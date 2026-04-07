@@ -93,19 +93,25 @@ def chunk_text(text: str, size: int = CHUNK_SIZE, overlap: int = CHUNK_OVERLAP) 
     return chunks
 
 
+_nim_available: Optional[bool] = None
+
+
 async def embed_via_nim(texts: List[str]) -> List[List[float]]:
     """Get embeddings from NVIDIA NIM (routes to A100 for embedding workloads)."""
-    try:
-        async with httpx.AsyncClient(timeout=30) as client:
-            resp = await client.post(
-                f"{NIM_URL}/v1/embeddings",
-                json={"model": EMBED_MODEL, "input": texts},
-            )
-            if resp.status_code == 200:
-                data = resp.json()
-                return [e["embedding"] for e in data.get("data", [])]
-    except Exception:
-        pass
+    global _nim_available
+    if _nim_available is not False:
+        try:
+            async with httpx.AsyncClient(timeout=3) as client:
+                resp = await client.post(
+                    f"{NIM_URL}/v1/embeddings",
+                    json={"model": EMBED_MODEL, "input": texts},
+                )
+                if resp.status_code == 200:
+                    _nim_available = True
+                    data = resp.json()
+                    return [e["embedding"] for e in data.get("data", [])]
+        except Exception:
+            _nim_available = False
     # Fallback: simple hash-based pseudo-embeddings for when NIM is unavailable
     embeddings = []
     for text in texts:
