@@ -197,18 +197,10 @@ def chunk_file(path: str, text: str) -> List[Dict]:
         return chunk_generic(text)
 
 
-# ── Claude API Tools for Intelligent Ingestion ──────────────────────────
+# ── Core Analysis Functions (used locally + exposed as Claude tools) ──────
 
-@beta_tool
-def categorize_content(text_preview: str, file_path: str, element_type: str) -> str:
-    """Categorize a code/document chunk into PyraClaw knowledge domains.
-
-    Args:
-        text_preview: First 500 chars of the chunk content.
-        file_path: Source file path within the repository.
-        element_type: Type of element (class, function, endpoint, section, block).
-    """
-    # Keyword-based categorization (runs locally, no API call needed)
+def _categorize_content(text_preview: str, file_path: str, element_type: str) -> str:
+    """Categorize a code/document chunk into PyraClaw knowledge domains."""
     text_lower = text_preview.lower()
     scores = {}
 
@@ -259,13 +251,8 @@ def categorize_content(text_preview: str, file_path: str, element_type: str) -> 
     })
 
 
-@beta_tool
-def extract_concepts(text: str) -> str:
-    """Extract key technical concepts, constants, and relationships from a chunk.
-
-    Args:
-        text: The text content to analyze for concepts.
-    """
+def _extract_concepts(text: str) -> str:
+    """Extract key technical concepts, constants, and relationships from a chunk."""
     concepts = []
 
     # Mathematical constants
@@ -317,14 +304,8 @@ def extract_concepts(text: str) -> str:
     })
 
 
-@beta_tool
-def compute_route(task: str, data_size_kb: float) -> str:
-    """Determine optimal compute route for a RAG operation on the H100 fabric.
-
-    Args:
-        task: The compute task (chunk, embed, infer, rerank, seal).
-        data_size_kb: Approximate data size in KB.
-    """
+def _compute_route(task: str, data_size_kb: float) -> str:
+    """Determine optimal compute route for a RAG operation on the H100 fabric."""
     routes = {
         "chunk": {
             "device": "CPU",
@@ -367,6 +348,41 @@ def compute_route(task: str, data_size_kb: float) -> str:
         "fabric_ram_gb": 177.0,
         "fabric_cores": 28,
     })
+
+
+# ── Claude API Tool Wrappers (delegate to core functions) ────────────────
+
+@beta_tool
+def categorize_content(text_preview: str, file_path: str, element_type: str) -> str:
+    """Categorize a code/document chunk into PyraClaw knowledge domains.
+
+    Args:
+        text_preview: First 500 chars of the chunk content.
+        file_path: Source file path within the repository.
+        element_type: Type of element (class, function, endpoint, section, block).
+    """
+    return _categorize_content(text_preview, file_path, element_type)
+
+
+@beta_tool
+def extract_concepts(text: str) -> str:
+    """Extract key technical concepts, constants, and relationships from a chunk.
+
+    Args:
+        text: The text content to analyze for concepts.
+    """
+    return _extract_concepts(text)
+
+
+@beta_tool
+def compute_route(task: str, data_size_kb: float) -> str:
+    """Determine optimal compute route for a RAG operation on the H100 fabric.
+
+    Args:
+        task: The compute task (chunk, embed, infer, rerank, seal).
+        data_size_kb: Approximate data size in KB.
+    """
+    return _compute_route(task, data_size_kb)
 
 
 ALL_INGEST_TOOLS = [categorize_content, extract_concepts, compute_route]
@@ -487,19 +503,19 @@ class SovereignIngestEngine:
             if not chunk_text.strip():
                 continue
 
-            # Categorize (runs locally via the tool function)
-            cat_result = json.loads(categorize_content.__wrapped__(
+            # Categorize (runs locally via core function)
+            cat_result = json.loads(_categorize_content(
                 text_preview=chunk_text[:500],
                 file_path=file_info["relative"],
                 element_type=chunk["element_type"],
             ))
 
             # Extract concepts
-            concept_result = json.loads(extract_concepts.__wrapped__(chunk_text[:2000]))
+            concept_result = json.loads(_extract_concepts(chunk_text[:2000]))
 
             # Determine compute route
             data_kb = len(chunk_text.encode()) / 1024
-            route_result = json.loads(compute_route.__wrapped__("embed", data_kb))
+            route_result = json.loads(_compute_route("embed", data_kb))
 
             # QDP seal
             seal = qdp_seal(chunk_text)
