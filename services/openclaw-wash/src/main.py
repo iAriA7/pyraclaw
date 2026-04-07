@@ -84,6 +84,13 @@ INSTANCES = {
         "role": "wash_splice",
         "partition": "/opt/pyraclaw",
     },
+    "brev-zamp5nn35": {
+        "host": "brev.nvidia.com",
+        "captured": "2026-04-07T08:10:52Z",
+        "role": "wash_onboard",
+        "brev_env": "zamp5nn35",
+        "brev_org": "org-37L5GKY1mkuxGDVvutsugq3Kix1",
+    },
     "nemoclaw-c9wxiilip": {
         "host": "code-server0-c9wxiilip.brevlab.com",
         "role": "rinse_orchestrator",

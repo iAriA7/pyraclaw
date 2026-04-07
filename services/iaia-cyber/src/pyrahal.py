@@ -97,6 +97,15 @@ FABRIC_TOPOLOGY = {
         "captured": "2026-04-07T08:07:03Z",
         "partition": "/opt/pyraclaw",
     },
+    "brev-zamp5nn35": {
+        "host": "zamp5nn35",
+        "role": "wash_onboard",
+        "gpus": [],
+        "brev_env": "zamp5nn35",
+        "brev_org": "org-37L5GKY1mkuxGDVvutsugq3Kix1",
+        "brev_url": "https://brev.nvidia.com/org/org-37L5GKY1mkuxGDVvutsugq3Kix1/environments/zamp5nn35",
+        "captured": "2026-04-07T08:10:52Z",
+    },
 }
 
 BRIDGE_URL = os.getenv(
