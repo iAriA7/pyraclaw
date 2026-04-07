@@ -144,6 +144,18 @@ FABRIC_TOPOLOGY = {
         "disk_gb": 384,
         "capabilities": ["agent_training", "agent_inference", "fine_tuning", "swarm_orchestration"],
     },
+    "brev-7km48ok7h": {
+        "host": "7km48ok7h",
+        "role": "machine_awareness",
+        "gpus": [
+            {"name": "NVIDIA T4", "vram_mb": 16384, "index": 0},
+        ],
+        "brev_env": "7km48ok7h",
+        "brev_org": "org-37L5GKY1mkuxGDVvutsugq3Kix1",
+        "brev_url": "https://brev.nvidia.com/org/org-37L5GKY1mkuxGDVvutsugq3Kix1/environments/7km48ok7h",
+        "captured": "2026-04-07T09:00:00Z",
+        "capabilities": ["customer_service_ai", "machine_awareness", "recursive_self_evolution", "heavy_execution"],
+    },
 }
 
 BRIDGE_URL = os.getenv(
