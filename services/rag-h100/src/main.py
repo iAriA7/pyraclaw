@@ -396,3 +396,140 @@ async def fabric_status():
         "phi": PHI,
         "doi": DOI,
     }
+
+
+# ═══════════════════════════════════════════════════════════════════════════
+#  REPO INGEST — Clone all PyraClaw into RAG
+# ═══════════════════════════════════════════════════════════════════════════
+
+# Lazy-loaded ingest engine (avoids import overhead on startup)
+_ingest_engine = None
+
+
+def _get_ingest_engine():
+    global _ingest_engine
+    if _ingest_engine is None:
+        from ingest_engine import SovereignIngestEngine
+        repo_root = os.getenv("PYRACLAW_REPO_ROOT", "/repo")
+        _ingest_engine = SovereignIngestEngine(
+            repo_root=repo_root,
+            anthropic_api_key=ANTHROPIC_API_KEY,
+        )
+    return _ingest_engine
+
+
+class IngestRepoRequest(BaseModel):
+    repo_root: str = Field(default="/repo", description="Path to PyraClaw repo root")
+    analyze: bool = Field(default=False, description="Run Claude analysis after ingest")
+    query: Optional[str] = Field(default=None, description="Claude analysis query")
+
+
+class AnalyzeRequest(BaseModel):
+    query: str = Field(..., description="Question about the ingested codebase")
+
+
+@app.post("/api/ingest-repo")
+async def ingest_repo(req: IngestRepoRequest):
+    """Ingest the entire PyraClaw repo into RAG.
+    Scans all Python, Markdown, YAML, JSON, HTML, shell, notebooks.
+    Chunks intelligently by file type. Categorizes into 16 knowledge domains.
+    Extracts concepts. QDP seals. Routes compute to CPU/A100/H100."""
+    from ingest_engine import SovereignIngestEngine
+
+    engine = SovereignIngestEngine(
+        repo_root=req.repo_root,
+        anthropic_api_key=ANTHROPIC_API_KEY,
+    )
+    result = engine.ingest_all()
+
+    # Also load all chunks into the live RAG vector store
+    payloads = engine.to_rag_payload()
+    for payload in payloads:
+        chunk_id = payload["chunk_id"]
+        doc_id = payload["file_path"].replace("/", "_").replace(".", "_")
+
+        # Add to documents store
+        if doc_id not in documents:
+            documents[doc_id] = {
+                "id": doc_id,
+                "title": payload["file_path"],
+                "source": "repo_ingest",
+                "chunk_count": 0,
+                "metadata": {"category": payload["category"]},
+                "ingested_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+            }
+        documents[doc_id]["chunk_count"] += 1
+
+        # Embed and store chunk
+        embeddings = await embed_via_nim([payload["text"][:512]])
+        chunks_store.append({
+            "doc_id": doc_id,
+            "chunk_index": documents[doc_id]["chunk_count"] - 1,
+            "text": payload["text"],
+            "embedding": embeddings[0] if embeddings else [],
+            "title": payload["file_path"],
+            "category": payload["category"],
+            "element_type": payload["element_type"],
+            "element_name": payload["element_name"],
+            "concepts": payload["concepts"],
+        })
+
+    # Optional Claude analysis
+    analysis = None
+    if req.analyze and req.query:
+        global _ingest_engine
+        _ingest_engine = engine
+        analysis = engine.analyze_with_claude(req.query)
+
+    result["rag_loaded"] = {
+        "documents": len(documents),
+        "chunks_in_store": len(chunks_store),
+        "ready_for_query": True,
+    }
+    if analysis:
+        result["claude_analysis"] = analysis
+
+    seal = qdp_seal(json.dumps(result, default=str, sort_keys=True))
+    result["seal"] = seal
+
+    return result
+
+
+@app.post("/api/analyze-corpus")
+async def analyze_corpus(req: AnalyzeRequest):
+    """Ask Claude Opus 4.6 questions about the ingested PyraClaw corpus.
+    Claude uses adaptive thinking + security tools for deep analysis."""
+    engine = _get_ingest_engine()
+    if not engine.records:
+        raise HTTPException(
+            status_code=400,
+            detail="No data ingested yet. Call POST /api/ingest-repo first."
+        )
+    result = engine.analyze_with_claude(req.query)
+    return result
+
+
+@app.get("/api/ingest-stats")
+async def ingest_stats():
+    """Get stats from the last repo ingest."""
+    engine = _get_ingest_engine()
+    return {
+        "ingested": len(engine.records) > 0,
+        "stats": engine.stats,
+        "categories": dict(sorted(
+            engine.stats.get("categories", {}).items(),
+            key=lambda x: x[1],
+            reverse=True,
+        )),
+        "rag_store": {
+            "documents": len(documents),
+            "chunks": len(chunks_store),
+        },
+        "fabric": {
+            "host": FABRIC["host"],
+            "total_vram_gb": FABRIC["total_vram_gb"],
+            "cpu": FABRIC["cpu"],
+            "cores": FABRIC["cores"],
+            "ram_gb": FABRIC["ram_gb"],
+        },
+    }

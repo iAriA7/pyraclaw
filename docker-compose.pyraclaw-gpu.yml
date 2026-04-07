@@ -528,6 +528,9 @@ services:
       - EMBED_MODEL=${EMBED_MODEL:-nvidia/nv-embedqa-e5-v5}
       - RAG_CHUNK_SIZE=${RAG_CHUNK_SIZE:-512}
       - RAG_TOP_K=${RAG_TOP_K:-5}
+      - PYRACLAW_REPO_ROOT=/repo
+    volumes:
+      - .:/repo:ro
     depends_on:
       - nvidia-api
       - redis
