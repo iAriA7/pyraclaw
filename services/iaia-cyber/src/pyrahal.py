@@ -62,12 +62,23 @@ FABRIC_TOPOLOGY = {
         "gpus": [],
         "code_server": "https://code-server0-wmdrrc1do.brevlab.com",
     },
-    "openclaw-launchable": {
+    "openclaw-9euiia2c0": {
         "host": "9euiia2c0",
-        "role": "worker",
+        "role": "wash_source",
         "gpus": [],
         "code_server": "https://code-server0-9euiia2c0.brevlab.com",
         "workspace": "/home/ubuntu/openclaw-launchable.code-workspace",
+        "captured": "2026-04-07T06:21:34Z",
+    },
+    "openclaw-jvcae818c": {
+        "host": "jvcae818c",
+        "role": "wash_fresh_deploy",
+        "gpus": [],
+        "code_server": "https://code-server0-jvcae818c.brevlab.com",
+        "workspace": "/home/ubuntu/openclaw-launchable.code-workspace",
+        "brev_env": "jvcae818c",
+        "brev_org": "org-37L5GKY1mkuxGDVvutsugq3Kix1",
+        "captured": "2026-04-07T06:38:56Z",
     },
 }
 

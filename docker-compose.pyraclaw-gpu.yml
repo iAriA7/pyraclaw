@@ -539,6 +539,36 @@ services:
         ipv4_address: 172.44.2.13
 
   # ============================================================
+  # OpenClaw Wash Pipeline (3-Stage Sovereign Evidence)
+  # ============================================================
+  openclaw-wash:
+    <<: *common
+    build:
+      context: ./services/openclaw-wash
+      dockerfile: Dockerfile
+    container_name: openclaw-wash
+    hostname: openclaw-wash
+    ports:
+      - "8014:8014"
+    environment:
+      - SERVICE_NAME=openclaw-wash
+      - PORT=8014
+      - PYRACLAW_BRIDGE_URL=${PYRACLAW_BRIDGE_URL:-https://pyraclaw-agent.dd7agents.workers.dev}
+      - RAG_H100_URL=http://rag-h100:8013
+      - IAIA_CYBER_URL=http://iaia-cyber:8012
+      - NIM_URL=http://nvidia-api:8010
+    depends_on:
+      - iaia-cyber
+      - rag-h100
+      - redis
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8014/health"]
+      <<: *healthcheck-http
+    networks:
+      pyraclaw-mesh:
+        ipv4_address: 172.44.2.14
+
+  # ============================================================
   # Frontend
   # ============================================================
   prototype-casa:
