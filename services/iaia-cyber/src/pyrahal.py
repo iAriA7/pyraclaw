@@ -126,6 +126,24 @@ FABRIC_TOPOLOGY = {
         "capabilities": ["CUDA-Q", "cuQuantum", "hybrid_classical_quantum"],
         "doi": "10.5281/zenodo.pyraclaw-cudaq-h8mokoown",
     },
+    "brev-w4bk0yrmp": {
+        "host": "w4bk0yrmp",
+        "role": "agent_workshop",
+        "gpus": [
+            {"name": "NVIDIA A100", "vram_mb": 81920, "index": 0},
+        ],
+        "brev_env": "w4bk0yrmp",
+        "brev_org": "org-37L5GKY1mkuxGDVvutsugq3Kix1",
+        "brev_url": "https://brev.nvidia.com/org/org-37L5GKY1mkuxGDVvutsugq3Kix1/environments/w4bk0yrmp",
+        "captured": "2026-04-07T08:45:00Z",
+        "ip": "204.52.24.184",
+        "zone": "us-east1-a",
+        "provider": "Crusoe Energy",
+        "cpu_cores": 12,
+        "ram_gb": 120,
+        "disk_gb": 384,
+        "capabilities": ["agent_training", "agent_inference", "fine_tuning", "swarm_orchestration"],
+    },
 }
 
 BRIDGE_URL = os.getenv(
