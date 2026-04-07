@@ -26,6 +26,7 @@ from fastapi import FastAPI, Header, HTTPException, Request
 from pydantic import BaseModel, Field
 
 from prompts import PHASE_COHERENCE, get_prompt
+from pyrahal import PyraHALClient, qdp_seal_fabric
 from tools import ALL_TOOLS, TOOLS_BY_HAT
 
 # ── App ──────────────────────────────────────────────────────────────────
@@ -589,3 +590,16 @@ async def get_audit(limit: int = 100):
         "hat_mode": current_hat_mode,
         "phase": current_phase,
     }
+
+
+# ── PyraHAL Fabric Endpoint ─────────────────────────────────────────────
+_hal_client = PyraHALClient()
+
+
+@app.get("/api/fabric")
+async def get_fabric():
+    """PyraHAL compute fabric status — H100 + A100 + NemoClaw topology."""
+    status = _hal_client.fabric_status()
+    seal = qdp_seal_fabric(status)
+    log_audit("fabric-status", current_hat_mode)
+    return {**status, "seal": seal}

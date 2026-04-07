@@ -508,6 +508,37 @@ services:
         ipv4_address: 172.44.2.12
 
   # ============================================================
+  # RAG H100 Pipeline (Fabric-Aware)
+  # ============================================================
+  rag-h100:
+    <<: *common
+    build:
+      context: ./services/rag-h100
+      dockerfile: Dockerfile
+    container_name: rag-h100
+    hostname: rag-h100
+    ports:
+      - "8013:8013"
+    environment:
+      - SERVICE_NAME=rag-h100
+      - PORT=8013
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY}
+      - NIM_URL=http://nvidia-api:8010
+      - PYRACLAW_BRIDGE_URL=${PYRACLAW_BRIDGE_URL:-https://pyraclaw-agent.dd7agents.workers.dev}
+      - EMBED_MODEL=${EMBED_MODEL:-nvidia/nv-embedqa-e5-v5}
+      - RAG_CHUNK_SIZE=${RAG_CHUNK_SIZE:-512}
+      - RAG_TOP_K=${RAG_TOP_K:-5}
+    depends_on:
+      - nvidia-api
+      - redis
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8013/health"]
+      <<: *healthcheck-http
+    networks:
+      pyraclaw-mesh:
+        ipv4_address: 172.44.2.13
+
+  # ============================================================
   # Frontend
   # ============================================================
   prototype-casa:
