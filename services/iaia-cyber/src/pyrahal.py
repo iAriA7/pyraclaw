@@ -115,6 +115,17 @@ FABRIC_TOPOLOGY = {
         "brev_url": "https://brev.nvidia.com/org/org-37L5GKY1mkuxGDVvutsugq3Kix1/environments/ikjroxhh8",
         "captured": "2026-04-07T08:22:33Z",
     },
+    "brev-h8mokoown": {
+        "host": "h8mokoown",
+        "role": "cuda_q_compute",
+        "gpus": [],
+        "brev_env": "h8mokoown",
+        "brev_org": "org-37L5GKY1mkuxGDVvutsugq3Kix1",
+        "brev_url": "https://brev.nvidia.com/org/org-37L5GKY1mkuxGDVvutsugq3Kix1/environments/h8mokoown",
+        "captured": "2026-04-07T08:31:23Z",
+        "capabilities": ["CUDA-Q", "cuQuantum", "hybrid_classical_quantum"],
+        "doi": "10.5281/zenodo.pyraclaw-cudaq-h8mokoown",
+    },
 }
 
 BRIDGE_URL = os.getenv(
