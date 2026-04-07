@@ -106,6 +106,15 @@ FABRIC_TOPOLOGY = {
         "brev_url": "https://brev.nvidia.com/org/org-37L5GKY1mkuxGDVvutsugq3Kix1/environments/zamp5nn35",
         "captured": "2026-04-07T08:10:52Z",
     },
+    "brev-ikjroxhh8": {
+        "host": "ikjroxhh8",
+        "role": "wash_onboard",
+        "gpus": [],
+        "brev_env": "ikjroxhh8",
+        "brev_org": "org-37L5GKY1mkuxGDVvutsugq3Kix1",
+        "brev_url": "https://brev.nvidia.com/org/org-37L5GKY1mkuxGDVvutsugq3Kix1/environments/ikjroxhh8",
+        "captured": "2026-04-07T08:22:33Z",
+    },
 }
 
 BRIDGE_URL = os.getenv(
