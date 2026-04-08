@@ -16,4 +16,6 @@
 - No overclaiming. No grand claims. Results-driven only.
 - Every evidence record gets QDP sealed (SHA-256 + SHA-512 + SHA3-256 + SHA3-512)
 - Patent: PCT/EP2025/080977 | US 19/541,276
-- ORCID: 0009-0001-9561-5483
+- ORCID: 0009-0001-9561-5483 (Byron Callaghan — Founder & CEO)
+- ORCID: 0009-0003-6808-9697 (Malcolm Carter — Star Seed / Creative Director)
+- ORCID: 0009-0003-9584-1741 (iAiA Project — AI Agent Identity)
