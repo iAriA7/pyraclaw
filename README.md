@@ -1,4 +1,4 @@
-# PyraClaw Sovereign AI Runtime
+# PyraClaw Trusted AI Runtime
 
 **MINTED_GREEN | SURGICAL | GPU x4 | 44-Channel Neural Mesh**
 
